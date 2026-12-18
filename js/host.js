@@ -1,7 +1,7 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js';
-import { t, applyStatic, lang } from './i18n.js';
-import { nextAction, doAction, autoClose } from './control.js';
-import { parseQuestions } from './importer.js';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js?v=5';
+import { t, applyStatic, lang } from './i18n.js?v=5';
+import { nextAction, doAction, autoClose } from './control.js?v=5';
+import { parseQuestions } from './importer.js?v=5';
 
 const app = $('#app');
 let user = null;
@@ -75,7 +75,7 @@ async function dashboard() {
   const roomId = localStorage.getItem('kv_room');
   app.innerHTML = `
     <div class="row" style="justify-content:space-between"><h2>${esc(t('mySets'))}</h2>
-      <div class="row"><button class="light" id="newset">${esc(t('newSet'))}</button>
+      <div class="row"><button class="light" id="newbulk">📋 ${esc(t('bulkNew'))}</button><button class="light" id="newset">${esc(t('newSet'))}</button>
       <button class="accent" id="openroom">${esc(roomId ? t('backToRoom') : t('openRoom'))}</button></div></div>
     <div class="grid">${sets.map(s => {
       const issues = validateSet(s);
@@ -95,6 +95,10 @@ async function dashboard() {
     location.hash = 'edit/' + data.id;
   };
   $('#openroom').onclick = () => { location.hash = 'room'; };
+  $('#newbulk').onclick = async () => {
+    const { data } = await sb.from('quiz_sets').insert({ title: t('newSetName'), kind: 'quiz', questions: [newQuestion()], settings: { reveal: 'each' } }).select('id').single();
+    openBulk = true; location.hash = 'edit/' + data.id;
+  };
   app.querySelectorAll('[data-dup]').forEach(b => b.onclick = async () => {
     const s = sets.find(x => x.id === b.dataset.dup);
     await sb.from('quiz_sets').insert({ title: s.title + ' ' + t('copyOf'), kind: s.kind, questions: s.questions, settings: s.settings });
@@ -109,7 +113,7 @@ async function dashboard() {
 }
 
 // ============ redaktors ============
-let ed = null, qi = 0, saveT = null, dirty = false;
+let ed = null, qi = 0, saveT = null, dirty = false, openBulk = false;
 function setSave(s) { $('#savestate').textContent = s; }
 function touch() {
   dirty = true; setSave(t('saving'));
@@ -130,6 +134,7 @@ async function editor(id) {
   ed = data; ed.settings ||= {}; ed.settings.reveal ||= 'each'; qi = 0;
   setSave(t('saved'));
   drawEditor();
+  if (openBulk) { openBulk = false; bulkImport(); }
 }
 
 function drawEditor() {

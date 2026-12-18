@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { t, toggleLang } from './i18n.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=5';
+import { t, toggleLang } from './i18n.js?v=5';
 
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kv_auth' }

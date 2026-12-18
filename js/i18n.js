@@ -17,7 +17,7 @@ const DICT = {
     kicked: 'Vadītājs tevi izslēdza no spēles.', closed: 'Spēle ir beigusies. Paldies!', leave: 'Iziet',
     question: 'Jautājums', nextSoon: 'Gaidi nākamo jautājumu', answersShownEnd: 'Pareizās atbildes redzēsi spēles beigās.',
     // vadītājs
-    bulk: 'Ielīmēt sarakstu', bulkHelp: 'Ielīmē jautājumus vai augšupielādē teksta failu (arī tādu, ko sagatavojis AI). Katram jautājumam: jautājuma rinda, numurēti varianti (1. 2. 3. vai a) b) c)) un rinda “Pareizā atbilde: 2”. Labajā pusē redzi, kā tas tiks saprasts.',
+    bulk: 'Ielīmēt sarakstu', bulkNew: 'Jauna viktorīna no saraksta', bulkHelp: 'Ielīmē jautājumus vai augšupielādē teksta failu (arī tādu, ko sagatavojis AI). Katram jautājumam: jautājuma rinda, numurēti varianti (1. 2. 3. vai a) b) c)) un rinda “Pareizā atbilde: 2”. Labajā pusē redzi, kā tas tiks saprasts.',
     bulkExample: 'Vai ENERGUM suns ir zils?\n1. Nē, nav\n2. Rīža\n3. Sarkanīgs\n4. Laikam nē\nPareizā atbilde: 2\n\nKurā gadā ...?\na) 2015\nb) 2018\nPareizā atbilde: b',
     bulkFile: 'Izvēlēties failu (.txt)', bulkAdd: 'Pievienot esošajiem', bulkReplace: 'Aizstāt visus jautājumus', bulkGo: 'Izveidot viktorīnu',
     bulkFound: 'Atpazīti jautājumi: {n}', bulkDone: 'Pievienoti {n} jautājumi. Krievu tulkojums tiek veidots…',
@@ -79,7 +79,7 @@ const DICT = {
     lookScreen: 'Лидеры показаны на большом экране.', translate: '🌐 Перевести всё на русский', translating: 'Перевожу…', translated: 'Переведено. Можно проверить и исправить русские тексты.', trErr: 'Автоперевод не удался. Введи текст сам или попробуй позже.',
     ruText: 'По-русски', ruHint: 'Русскоязычные участники видят этот текст. Если пусто, перевод создаётся автоматически при старте игры.',
     imageUrl: 'или вставь ссылку на картинку/GIF (https://…)', funImg: 'Картинка или GIF под вопросом', fastest: 'Скорость', merry: 'С Рождеством!',
-    bulk: 'Вставить списком', bulkHelp: 'Вставь вопросы или загрузи текстовый файл (в том числе подготовленный ИИ). Для каждого вопроса: строка вопроса, пронумерованные варианты (1. 2. 3. или a) b) c)) и строка «Правильный ответ: 2». Справа видно, как это будет понято.',
+    bulk: 'Вставить списком', bulkNew: 'Новая викторина из списка', bulkHelp: 'Вставь вопросы или загрузи текстовый файл (в том числе подготовленный ИИ). Для каждого вопроса: строка вопроса, пронумерованные варианты (1. 2. 3. или a) b) c)) и строка «Правильный ответ: 2». Справа видно, как это будет понято.',
     bulkExample: 'Синяя ли собака ENERGUM?\n1. Нет\n2. Рыжая\n3. Красноватая\nПравильный ответ: 2',
     bulkFile: 'Выбрать файл (.txt)', bulkAdd: 'Добавить к существующим', bulkReplace: 'Заменить все вопросы', bulkGo: 'Создать викторину',
     bulkFound: 'Распознано вопросов: {n}', bulkDone: 'Добавлено вопросов: {n}. Создаётся русский перевод…',

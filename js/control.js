@@ -1,5 +1,5 @@
-import { rpc } from './common.js';
-import { t } from './i18n.js';
+import { rpc } from './common.js?v=5';
+import { t } from './i18n.js?v=5';
 
 // Kāda ir nākamā darbība un tās nosaukums konkrētajā spēles posmā
 export function nextAction(g) {

@@ -1,6 +1,6 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg } from './common.js';
-import { t, applyStatic } from './i18n.js';
-import { nextAction, doAction, autoClose } from './control.js';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg } from './common.js?v=5';
+import { t, applyStatic } from './i18n.js?v=5';
+import { nextAction, doAction, autoClose } from './control.js?v=5';
 
 const roomId = new URLSearchParams(location.search).get('room');
 const scr = $('#scr'), nextBtn = $('#nextbtn');
