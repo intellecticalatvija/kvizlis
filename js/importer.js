@@ -6,6 +6,7 @@
 //   3. sarkanīgs
 //   4. laikam nē
 //   Pareizā atbilde: 2
+// Ievads pirms jautājuma (rāda 10 s pirms tā): "Ievads: TAGAD BŪS 5 JAUTĀJUMI PAR KRISTAPU"
 // Atbalsta arī: a) b) c), "- variants", "* pareizais variants", "variants (pareizi)", "variants ✓",
 // vairākas pareizās ("Pareizās: 1, 3"), "Laiks: 30", jautājumu numurus "1." / "Q1:" / "Jautājums 1:".
 
@@ -14,6 +15,7 @@ const CORRECT = /^\s*(?:(?:pa\S*i[zž]\S*|par\S*z\S*|corr?ect\S*|right|прав�
 const TIME = /^\s*(?:laiks|time|время|taimeris)\s*[:=–-]?\s*(\d{1,3})\s*(?:s|sek\S*|sec\S*|сек\S*)?\s*$/i;
 const QPREFIX = /^\s*(?:(?:jautājums|jautajums|question|вопрос|q)\s*\d*\s*[:.)-]?|\d{1,3}\s*[.)]\s*)\s*/i;
 const INLINE_OK = /\s*(?:\((?:pareiz\S*|correct|верн\S*|правильн\S*)\)|\[(?:x|✓|✔)\]|✓|✔|✅|\*)\s*$/i;
+const INTRO = /^\s*(?:📣\s*)?(?:ievads|ievada teksts|intro|sadaļa|sadala|tēma|tema|paziņojums|pazinojums|вступление|раздел|тема)\s*[:=–-]\s*(.+?)\s*$|^\s*📣\s*(.+?)\s*$/i;
 const letterIdx = c => { const l = c.toLowerCase(); const lat = 'abcdef'.indexOf(l); return lat >= 0 ? lat : 'абвгде'.indexOf(l); };
 
 function fromJson(text) {
@@ -28,7 +30,7 @@ function fromJson(text) {
       if (typeof c === 'string' && /^[a-f]$/i.test(c)) i = letterIdx(c);
       if (opts[i]) opts[i].correct = true;
     }
-    return { text: String(x.question ?? x.text ?? x.jautajums ?? ''), options: opts, time: x.time };
+    return { text: String(x.question ?? x.text ?? x.jautajums ?? ''), options: opts, time: x.time, intro: x.intro ?? x.ievads };
   });
 }
 
@@ -43,6 +45,8 @@ export function parseQuestions(text) {
     for (let line of text.split('\n')) {
       line = line.replace(/^\s*[#>]+\s*/, '').replace(/\*\*/g, '').trim();
       if (!line) continue;
+      const im = line.match(INTRO);
+      if (im) { push(); pending = (im[1] || im[2]).trim(); continue; }
       const tm = line.match(TIME);
       if (tm && cur) { cur.time = +tm[1]; continue; }
       const cm = line.match(CORRECT);
@@ -56,7 +60,7 @@ export function parseQuestions(text) {
         continue;
       }
       // jauns jautājums vai jautājuma turpinājums
-      if (!cur || cur.options.length) { push(); cur = { text: line.replace(QPREFIX, '').trim() || line, options: [] }; }
+      if (!cur || cur.options.length) { push(); cur = { text: line.replace(QPREFIX, '').trim() || line, options: [], intro: pending }; pending = null; }
       else cur.text += ' ' + line;
     }
     push();
@@ -82,7 +86,7 @@ export function parseQuestions(text) {
     const multi = opts.filter(o => o.correct).length > 1;
     const time = r.time >= 5 && r.time <= 120 ? Math.round(r.time) : 20;
     questions.push({ type: 'choice', text: String(r.text || '').trim(), options: opts.map(o => ({ text: String(o.text).trim(), correct: !!o.correct })),
-      multi, timer: true, time, speed: true, image: null });
+      multi, timer: true, time, speed: true, image: null, ...(String(r.intro || '').trim() ? { intro: String(r.intro).trim().slice(0, 200), intro_s: 10 } : {}) });
   });
   return { questions, warnings };
 }

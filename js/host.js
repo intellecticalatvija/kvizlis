@@ -1,7 +1,7 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet, avatar } from './common.js?v=9';
-import { t, applyStatic, lang } from './i18n.js?v=9';
-import { nextAction, doAction, autoClose } from './control.js?v=9';
-import { parseQuestions } from './importer.js?v=9';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet, avatar } from './common.js?v=10';
+import { t, applyStatic, lang } from './i18n.js?v=10';
+import { nextAction, doAction, autoClose } from './control.js?v=10';
+import { parseQuestions } from './importer.js?v=10';
 
 const app = $('#app');
 let user = null;
@@ -150,7 +150,7 @@ function drawEditor() {
     <div id="issues"></div>
     <div class="editor" style="margin-top:14px">
       <div class="panel"><div class="qlist" id="qlist">${ed.questions.map((x, i) => `<div class="qitem ${i === qi ? 'on' : ''} ${bad.has(i) ? 'bad' : ''}" data-q="${i}" draggable="true">
-          <span class="n">${i + 1}.</span><span class="tx">${esc(x.text || '…')}</span></div>`).join('')}</div>
+          <span class="n">${i + 1}.</span><span class="tx">${x.intro?.trim() ? `<span class="qintro">📣</span>` : ''}${esc(x.text || '…')}</span></div>`).join('')}</div>
         <button class="light small" id="addq" style="width:100%;margin-top:10px">${esc(t('addQ'))}</button></div>
       <div class="panel">${q ? `
         <div class="row" style="justify-content:space-between"><b>${esc(t('question'))} ${qi + 1}</b>
@@ -158,6 +158,10 @@ function drawEditor() {
           <button class="small light" id="qdown" ${qi === ed.questions.length - 1 ? 'disabled' : ''} title="${esc(t('down'))}">↓</button>
           <button class="small light" id="qcopy">${esc(t('copyQ'))}</button>
           <button class="small light" id="qdel" ${ed.questions.length < 2 ? 'disabled' : ''}>${esc(t('delQ'))}</button></div></div>
+        <details class="introbox" ${q.intro?.trim() ? 'open' : ''}><summary>📣 ${esc(t('introLabel'))}</summary>
+          <input id="qintro" maxlength="200" placeholder="${esc(t('introPh'))}" value="${esc(q.intro || '')}">
+          <div class="row" style="margin-top:6px"><input id="qintroru" class="ru grow" maxlength="200" placeholder="${esc(t('introRu'))}" value="${esc(q.intro_ru || '')}">
+          <label style="margin:0;white-space:nowrap">${esc(t('introSecs'))} <input id="qintros" type="number" min="3" max="60" style="width:5em" value="${q.intro_s || 10}"></label></div></details>
         <label for="qtext">${esc(t('qText'))}</label><textarea id="qtext" rows="3" maxlength="400">${esc(q.text)}</textarea>
         <label for="qtextru" class="rulabel">${esc(t('ruText'))}</label><textarea id="qtextru" class="ru" rows="2" maxlength="400" title="${esc(t('ruHint'))}">${esc(q.text_ru || '')}</textarea>
         ${q.type === 'open' ? '' : `<label>${esc(t('option'))}</label>
@@ -230,10 +234,13 @@ function bindEditor() {
   on('#qdown', 'click', () => move(qi, qi + 1));
   on('#qcopy', 'click', () => { ed.questions.splice(qi + 1, 0, structuredClone(q)); qi++; touch(); drawEditor(); });
   on('#qdel', 'click', async () => { if (!await ask(t('delQ') + ' ' + (qi + 1) + '?', t('del'))) return; ed.questions.splice(qi, 1); qi = Math.max(0, qi - 1); touch(); drawEditor(); });
+  on('#qintro', 'input', e => { q.intro = e.target.value; const tx = $(`.qitem[data-q="${qi}"] .tx`); if (tx) tx.innerHTML = (q.intro.trim() ? '<span class="qintro">📣</span>' : '') + esc(q.text || '…'); touch(); });
+  on('#qintroru', 'input', e => { q.intro_ru = e.target.value; q.intro_ru_manual = !!e.target.value.trim(); touch(); });
+  on('#qintros', 'change', e => { q.intro_s = Math.max(3, Math.min(60, +e.target.value || 10)); e.target.value = q.intro_s; touch(); });
   on('#qtextru', 'input', e => { q.text_ru = e.target.value; q.ru_manual = !!e.target.value.trim(); touch(); });
   app.querySelectorAll('[data-optru]').forEach(el => el.oninput = () => { q.options[+el.dataset.optru].text_ru = el.value; touch(); });
   on('#imgurl', 'change', e => { const v = e.target.value.trim(); if (!v || /^https:\/\//.test(v)) { q.image = v || null; touch(); drawEditor(); } });
-  on('#qtext', 'input', e => { q.text = e.target.value; const tx = $(`.qitem[data-q="${qi}"] .tx`); if (tx) tx.textContent = q.text || '…'; touch(); });
+  on('#qtext', 'input', e => { q.text = e.target.value; const tx = $(`.qitem[data-q="${qi}"] .tx`); if (tx) tx.innerHTML = (q.intro?.trim() ? '<span class="qintro">📣</span>' : '') + esc(q.text || '…'); touch(); });
   app.querySelectorAll('[data-opt]').forEach(el => el.oninput = () => { q.options[+el.dataset.opt].text = el.value; touch(); });
   app.querySelectorAll('[data-cor]').forEach(el => el.onchange = () => {
     q.options[+el.dataset.cor].correct = el.checked;
@@ -306,7 +313,7 @@ function bulkImport() {
     parsed = parseQuestions(ta.value);
     const W = {}; parsed.warnings.forEach(w => (W[w.q] ||= []).push(t(w.key, { v: w.v || '' })));
     m.querySelector('#bulkcount').textContent = t('bulkFound', { n: parsed.questions.length });
-    m.querySelector('#bulkprev').innerHTML = parsed.questions.map((q, i) => `<div class="bq ${W[i] ? 'warn' : ''}"><b>${i + 1}. ${esc(q.text || '…')}</b>
+    m.querySelector('#bulkprev').innerHTML = parsed.questions.map((q, i) => `<div class="bq ${W[i] ? 'warn' : ''}">${q.intro ? `<div class="qintro" style="margin-bottom:4px">📣 ${esc(q.intro)}</div>` : ''}<b>${i + 1}. ${esc(q.text || '…')}</b>
       <div>${q.options.map((o, k) => `<span class="bo ${o.correct ? 'ok' : ''}">${o.correct ? '✓ ' : ''}${esc(o.text)}</span>`).join('')}</div>
       ${W[i] ? `<div class="err" style="font-size:13px">⚠ ${W[i].map(esc).join(' · ')}</div>` : ''}
       <div class="muted" style="font-size:12px">${q.time} ${esc(t('s'))}${q.multi ? ' · ' + esc(t('multi')) : ''}</div></div>`).join('');
@@ -344,6 +351,7 @@ async function translateSet(set, force) {
   const jobs = [];
   for (const q of set.questions) {
     if (String(q.text || '').trim() && (force ? !q.ru_manual : !q.text_ru)) jobs.push(async () => { q.text_ru = await tr1(q.text); });
+    if (String(q.intro || '').trim() && (force ? !q.intro_ru_manual : !q.intro_ru)) jobs.push(async () => { q.intro_ru = await tr1(q.intro); });
     for (const o of q.options || []) if (String(o.text || '').trim() && (force || !o.text_ru) && !/^\d+([.,]\d+)?$/.test(o.text.trim())) jobs.push(async () => { o.text_ru = await tr1(o.text); });
   }
   for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(f => f()));

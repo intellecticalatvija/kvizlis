@@ -1,10 +1,10 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, avatar } from './common.js?v=9';
-import { t, applyStatic } from './i18n.js?v=9';
-import { nextAction, doAction, autoClose } from './control.js?v=9';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, avatar } from './common.js?v=10';
+import { t, applyStatic } from './i18n.js?v=10';
+import { nextAction, doAction, autoClose } from './control.js?v=10';
 
 const roomId = new URLSearchParams(location.search).get('room');
 const scr = $('#scr'), nextBtn = $('#nextbtn');
-let s = null, key = '', deadline = null, imgs = {}, avs = {}, avKey = '';
+let s = null, key = '', deadline = null, startAt = null, imgs = {}, avs = {}, avKey = '';
 const av = (id, nick, cls) => avatar(avs[id], nick, cls);
 applyStatic();
 addEventListener('langchange', () => { key = ''; draw(); });
@@ -15,6 +15,7 @@ async function poll() {
     s = await rpc('h_state', { p_room: roomId });
     const g = s.game;
     deadline = g?.remaining_ms != null ? performance.now() + g.remaining_ms : null;
+    startAt = g?.intro?.start_ms > 0 ? performance.now() + g.intro.start_ms : null;
     const ak = s.players.map(p => p.id + ':' + p.av).join();
     if (ak !== avKey) { try { avs = await rpc('h_avatars', { p_room: roomId }) || {}; avKey = ak; key = ''; } catch {} }
     draw();
@@ -24,12 +25,13 @@ async function poll() {
   setTimeout(poll, 700);
 }
 
+const inIntro = g => g?.phase === 'question' && startAt != null && startAt > performance.now();
 const left = () => deadline == null ? null : Math.max(0, deadline - performance.now());
 
 function draw() {
   if (!s) return;
   const g = s.game;
-  const k = JSON.stringify([s.room, g?.id, g?.phase, g?.q_index, g?.answered, s.active, g?.counts, g?.texts, g?.named, g?.leaderboard?.slice(0, 10), avKey,
+  const k = JSON.stringify([s.room, g?.id, g?.phase, inIntro(g), g?.q_index, g?.answered, s.active, g?.counts, g?.texts, g?.named, g?.leaderboard?.slice(0, 10), avKey,
     g ? null : s.players.filter(p => !p.kicked).map(p => p.nick), document.documentElement.lang]);
   const a = nextAction(g);
   nextBtn.classList.toggle('hidden', !a);
@@ -75,7 +77,14 @@ function tiles(g, mark) {
   return `<div class="tiles">${q.options.map((o, i) => `<div class="tile c${i} ${mark && !o.correct ? 'dim' : ''}">${shape(i)}<span>${esc(o.text)}</span>${mark && o.correct ? '<span class="tick">✓</span>' : ''}</div>`).join('')}</div>`;
 }
 
+function introView(g) {
+  const ru = g.intro.text_ru && g.intro.text_ru !== g.intro.text ? `<div class="introru">${esc(g.intro.text_ru)}</div>` : '';
+  scr.innerHTML = `${head(g)}<div class="introscr"><div class="introtxt">${esc(g.intro.text)}</div>${ru}
+    <div class="introcnt" id="icnt">${Math.ceil((startAt - performance.now()) / 1000)}</div></div>`;
+}
+
 function question(g) {
+  if (inIntro(g)) return introView(g);
   scr.innerHTML = `${head(g)}<div class="qtitle">${esc(g.question.text)}</div>
     <div class="qmid"><div class="clock"><span id="clk">${g.remaining_ms == null ? '∞' : Math.ceil(g.remaining_ms / 1000)}</span></div>
       <div id="qimg"></div>
@@ -160,6 +169,11 @@ function endView(g) {
 
 setInterval(() => {
   if (!s?.game) return;
+  if (startAt != null) {
+    const ic = $('#icnt'), il = startAt - performance.now();
+    if (ic) ic.textContent = Math.max(1, Math.ceil(il / 1000));
+    if (il <= 0) { startAt = null; key = ''; draw(); }
+  }
   const l = left(), c = $('#clk');
   if (c && l != null) c.textContent = Math.ceil(l / 1000);
   autoClose(s, l);

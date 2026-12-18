@@ -1,10 +1,11 @@
-import { rpc } from './common.js?v=9';
-import { t } from './i18n.js?v=9';
+import { rpc } from './common.js?v=10';
+import { t } from './i18n.js?v=10';
 
 // Kāda ir nākamā darbība un tās nosaukums konkrētajā spēles posmā
 export function nextAction(g) {
   if (!g) return null;
   const last = g.q_index + 1 >= g.q_count;
+  if (g.phase === 'question' && g.intro?.start_ms > 0) return { label: t('skipIntro'), fn: 'h_skip_intro' };
   if (g.phase === 'question') return { label: t('stopAnswers'), fn: 'h_close_question' };
   if (g.phase === 'results') {
     if (g.kind === 'quiz') return { label: t('showLeaders'), fn: 'h_leaderboard' };   // vecām spēlēm

@@ -271,3 +271,16 @@ button:hover:not(:disabled){filter:brightness(1.07)}
 .sizectl:hover{opacity:1}
 .sizectl button{min-height:34px;padding:4px 12px;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
 .qmid{flex:0 0 auto;min-height:30vh;margin:2vh auto}
+/* v5: ievads pirms jautājuma */
+.introscr{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;min-height:60vh}
+.introscr .introtxt{font-family:'Manrope','Rubik',system-ui,sans-serif;font-size:3.4em;font-weight:800;line-height:1.15;text-transform:none;max-width:24em;text-shadow:0 6px 30px rgba(0,0,0,.35);animation:introin .7s ease-out}
+.introscr .introru{font-size:1.6em;opacity:.8;max-width:30em}
+.introcnt{width:5.5em;height:5.5em;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:800;background:conic-gradient(var(--accent),#ffde85);color:var(--ink);box-shadow:0 0 0 10px rgba(255,200,61,.18)}
+.introscr .introcnt{font-size:2.6em}
+.card.intro .introtxt{font-size:26px;margin:14px 0;line-height:1.2}
+.card.intro .introcnt{margin:10px auto;font-size:22px;width:3.2em;height:3.2em}
+.qintro{display:inline-block;background:var(--accent);color:var(--ink);border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-right:6px}
+@keyframes introin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.introbox{margin:4px 0 10px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.introbox summary{cursor:pointer;font-weight:600}
+.introbox[open] summary{margin-bottom:8px}

@@ -1,5 +1,5 @@
-import { $, esc, shape, rpc, retry, langButton, makeSelfie, avatar } from './common.js?v=9';
-import { t, applyStatic, lang, toggleLang } from './i18n.js?v=9';
+import { $, esc, shape, rpc, retry, langButton, makeSelfie, avatar } from './common.js?v=10';
+import { t, applyStatic, lang, toggleLang } from './i18n.js?v=10';
 const L = (lv, ru) => (lang === 'ru' && ru && String(ru).trim()) ? ru : lv;
 const qText = q => L(q.text, q.text_ru);
 const optText = (q, i) => L(q.options[i], q.options_ru?.[i]);
@@ -14,7 +14,8 @@ let me = load();
 if (me && urlPin && me.pin !== urlPin) { me = null; save(null); }
 
 let st = null, lastKey = '', sel = new Set(), deadline = null, total = null, pollT = null, imgs = {};
-let pending = null;
+let pending = null, startAt = null;
+const inIntro = g => g?.phase === 'question' && startAt != null && startAt > performance.now();
 let selfie = (() => { try { return localStorage.getItem('kv_selfie'); } catch { return null; } })();
 const saveSelfie = v => { selfie = v; try { v ? localStorage.setItem('kv_selfie', v) : localStorage.removeItem('kv_selfie'); } catch {} };
 const selfieBlock = () => `<div class="selfie"><span id="selfprev">${avatar(selfie, me?.nick || '🙂', 'big')}</span>
@@ -93,6 +94,7 @@ async function poll() {
     const g = s.game;
     if (g && g.remaining_ms != null) { deadline = performance.now() + g.remaining_ms; total = g.time * 1000; }
     else deadline = null;
+    startAt = g?.intro?.start_ms > 0 ? performance.now() + g.intro.start_ms : null;
     render();
   } catch { $('#net').classList.remove('hidden'); }
   pollT = setTimeout(poll, st?.game?.phase === 'question' ? 800 : 1200);
@@ -104,7 +106,7 @@ function stateKey() {
   if (!g) return 'lobby';
   const answered = !!g.answer || pending === g.id + ':' + g.q_index;
   const expired = g.phase === 'question' && deadline != null && deadline - performance.now() <= 0;
-  return [g.id, g.phase, g.q_index, answered, expired, JSON.stringify(g.answer), JSON.stringify(g.me), JSON.stringify(g.top), !!g.summary].join('|');
+  return [g.id, g.phase, g.q_index, answered, expired, inIntro(g), JSON.stringify(g.answer), JSON.stringify(g.me), JSON.stringify(g.top), !!g.summary].join('|');
 }
 
 function render() {
@@ -136,8 +138,16 @@ function msg(icon, title, leave, extra = '') {
 const qHead = g => `<div class="row" style="justify-content:space-between"><span class="muted">${esc(t('question'))} ${g.q_index + 1}/${g.q_count}</span><b id="secs"></b></div>
   ${g.remaining_ms != null ? '<div class="timerbar"><i id="tbar"></i></div>' : ''}`;
 
+function introView(g) {
+  const txt = L(g.intro.text, g.intro.text_ru);
+  view.innerHTML = `<div class="card status intro"><div class="muted">${esc(t('question'))} ${g.q_index + 1}/${g.q_count}</div>
+    <div class="big introtxt">${esc(txt)}</div><div class="introcnt" id="icnt">${Math.ceil((startAt - performance.now()) / 1000)}</div>
+    <div class="muted">${esc(t('introSoon'))}</div></div>`;
+}
+
 function question(g) {
   const q = g.question;
+  if (inIntro(g)) return introView(g);
   if (g.answer || pending === g.id + ':' + g.q_index)
     return msg('✓', t('received'), false, `<p>${esc(t('waitOthers'))}</p>`);
   if (deadline != null && deadline - performance.now() <= 0) return msg('⏱', t('timeUp'));
@@ -235,7 +245,14 @@ function endView(g) {
 // taimeris
 setInterval(() => {
   const g = st?.game;
-  if (!g || g.phase !== 'question' || deadline == null) return;
+  if (!g || g.phase !== 'question') return;
+  if (startAt != null) {
+    const c = $('#icnt'), il = startAt - performance.now();
+    if (c) c.textContent = Math.max(1, Math.ceil(il / 1000));
+    if (il <= 0) { startAt = null; render(); }
+    return;
+  }
+  if (deadline == null) return;
   const left = Math.max(0, deadline - performance.now());
   const s = $('#secs'), b = $('#tbar');
   if (s) s.textContent = Math.ceil(left / 1000) + ' ' + t('s');
