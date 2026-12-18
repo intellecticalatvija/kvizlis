@@ -1,6 +1,7 @@
 import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js';
 import { t, applyStatic, lang } from './i18n.js';
 import { nextAction, doAction, autoClose } from './control.js';
+import { parseQuestions } from './importer.js';
 
 const app = $('#app');
 let user = null;
@@ -138,6 +139,7 @@ function drawEditor() {
   app.innerHTML = `
     <div class="row" style="margin-bottom:14px"><a href="#" id="back"><button class="light small">${esc(t('back'))}</button></a>
       <input id="stitle" class="grow" style="font-size:22px;font-weight:700;max-width:560px" value="${esc(ed.title)}" aria-label="${esc(t('title'))}">
+      <button class="accent small" id="bulk">📋 ${esc(t('bulk'))}</button>
       <button class="light small" id="trall">${esc(t('translate'))}</button>
       <select id="skind" style="width:auto"><option value="quiz">${esc(t('quiz'))}</option><option value="survey">${esc(t('survey'))}</option></select></div>
     <div id="issues"></div>
@@ -211,6 +213,7 @@ function bindEditor() {
     el.ondragover = e => e.preventDefault();
     el.ondrop = e => { e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'), to = +el.dataset.q; move(from, to); };
   });
+  on('#bulk', 'click', () => bulkImport());
   on('#trall', 'click', async e => {
     const b = e.target; b.disabled = true; b.textContent = t('translating');
     try { await translateSet(ed, true); touch(); drawEditor(); toast(t('translated'), 3500); }
@@ -276,6 +279,47 @@ function preview(q) {
     <button class="light" style="width:100%;margin-top:10px">${esc(t('close'))}</button></div>`;
   m.onclick = e => { if (e.target === m || e.target.textContent === t('close')) m.remove(); };
   document.body.append(m);
+}
+
+// ============ jautājumu ielīmēšana ar sarakstu ============
+function bulkImport() {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="box" style="max-width:980px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">📋 ${esc(t('bulk'))}</h2><button class="light small" data-x>${esc(t('close'))}</button></div>
+    <p class="muted" style="margin:6px 0 10px">${esc(t('bulkHelp'))}</p>
+    <div class="bulkgrid"><div>
+      <textarea id="bulktext" rows="16" placeholder="${esc(t('bulkExample'))}"></textarea>
+      <div class="row" style="margin-top:8px"><label class="tag" style="background:var(--line);padding:8px 12px;cursor:pointer;margin:0">📄 ${esc(t('bulkFile'))}<input type="file" id="bulkfile" accept=".txt,.md,.csv,.json,text/*" style="display:none"></label></div>
+    </div><div><b id="bulkcount"></b><div id="bulkprev" class="bulkprev"></div></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <label class="check" style="margin:0 auto 0 0"><input type="radio" name="bm" value="add" checked> ${esc(t('bulkAdd'))}</label>
+      <label class="check" style="margin:0"><input type="radio" name="bm" value="replace"> ${esc(t('bulkReplace'))}</label>
+      <button id="bulkgo" class="accent" disabled>${esc(t('bulkGo'))}</button></div></div>`;
+  document.body.append(m);
+  const ta = m.querySelector('#bulktext'); let parsed = { questions: [], warnings: [] };
+  const upd = () => {
+    parsed = parseQuestions(ta.value);
+    const W = {}; parsed.warnings.forEach(w => (W[w.q] ||= []).push(t(w.key, { v: w.v || '' })));
+    m.querySelector('#bulkcount').textContent = t('bulkFound', { n: parsed.questions.length });
+    m.querySelector('#bulkprev').innerHTML = parsed.questions.map((q, i) => `<div class="bq ${W[i] ? 'warn' : ''}"><b>${i + 1}. ${esc(q.text || '…')}</b>
+      <div>${q.options.map((o, k) => `<span class="bo ${o.correct ? 'ok' : ''}">${o.correct ? '✓ ' : ''}${esc(o.text)}</span>`).join('')}</div>
+      ${W[i] ? `<div class="err" style="font-size:13px">⚠ ${W[i].map(esc).join(' · ')}</div>` : ''}
+      <div class="muted" style="font-size:12px">${q.time} ${esc(t('s'))}${q.multi ? ' · ' + esc(t('multi')) : ''}</div></div>`).join('');
+    m.querySelector('#bulkgo').disabled = parsed.questions.length === 0;
+  };
+  ta.oninput = upd;
+  m.querySelector('#bulkfile').onchange = async e => { const f = e.target.files[0]; if (f) { ta.value = await f.text(); upd(); } };
+  m.querySelector('[data-x]').onclick = () => m.remove();
+  m.querySelector('#bulkgo').onclick = () => {
+    const replace = m.querySelector('[name=bm]:checked').value === 'replace';
+    const empty = ed.questions.length === 1 && !String(ed.questions[0].text || '').trim();
+    ed.questions = (replace || empty) ? parsed.questions : ed.questions.concat(parsed.questions);
+    if (ed.kind !== 'quiz') ed.kind = 'quiz';
+    qi = 0; touch(); drawEditor(); m.remove();
+    toast(t('bulkDone', { n: parsed.questions.length }), 3500);
+    translateSet(ed, false).then(() => { touch(); drawEditor(); }).catch(() => {});
+  };
+  ta.focus();
 }
 
 // ============ automātiskā tulkošana LV -> RU ============

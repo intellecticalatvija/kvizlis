@@ -21,6 +21,19 @@ Lokālā testa adrese (piemēram, `http://localhost:8080`) der tikai pārbaudei 
 
 ## Jautājumu ievadīšana
 
+**Ātrākais veids: 📋 Ielīmēt sarakstu.** Redaktorā spied šo pogu un ielīmē tekstu (vai izvēlies .txt failu), piemēram:
+
+```
+Vai ENERGUM suns ir zils?
+1. Nē, nav
+2. Rīža
+3. Sarkanīgs
+4. Laikam nē
+Pareizā atbilde: 2
+```
+
+Der arī a) b) c), vairākas pareizās ("Pareizās atbildes: a, c"), "Laiks: 30" un JSON. Labajā pusē uzreiz redzi, kā jautājumi tiks saprasti.
+
 * Spied **Rediģēt**. Kreisajā pusē ir jautājumu saraksts, vidū jautājums un atbilžu varianti, labajā pusē iestatījumi.
 * Pie pareizā varianta atzīmē **Pareizs**. Ja pareizi ir vairāki, ieslēdz **Drīkst izvēlēties vairākus**.
 * Režīms **Viktorīna** dod punktus, **Aptauja** nedod punktus un atļauj arī atvērtus jautājumus.
