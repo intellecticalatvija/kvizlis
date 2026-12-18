@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kvizlis · vadītājs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=latin-ext,cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="top">
+  <a href="#" class="logo" style="color:inherit;text-decoration:none"><b>K</b>Kvizlis <span style="font-weight:500;font-size:16px;opacity:.8" data-t="hostPanel"></span></a>
+  <div class="row"><span class="savestate" id="savestate"></span><button class="langbtn" id="lang"></button><button class="langbtn hidden" id="logout" data-t="logout"></button></div>
+</div>
+<main class="wrap" id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module" src="js/host.js"></script>
+</body>
+</html>
