@@ -1,5 +1,5 @@
-import { $, esc, shape, rpc, retry, langButton, makeSelfie, avatar } from './common.js?v=7';
-import { t, applyStatic, lang, toggleLang } from './i18n.js?v=7';
+import { $, esc, shape, rpc, retry, langButton, makeSelfie, avatar } from './common.js?v=9';
+import { t, applyStatic, lang, toggleLang } from './i18n.js?v=9';
 const L = (lv, ru) => (lang === 'ru' && ru && String(ru).trim()) ? ru : lv;
 const qText = q => L(q.text, q.text_ru);
 const optText = (q, i) => L(q.options[i], q.options_ru?.[i]);

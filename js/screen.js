@@ -1,6 +1,6 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, avatar } from './common.js?v=7';
-import { t, applyStatic } from './i18n.js?v=7';
-import { nextAction, doAction, autoClose } from './control.js?v=7';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, avatar } from './common.js?v=9';
+import { t, applyStatic } from './i18n.js?v=9';
+import { nextAction, doAction, autoClose } from './control.js?v=9';
 
 const roomId = new URLSearchParams(location.search).get('room');
 const scr = $('#scr'), nextBtn = $('#nextbtn');
@@ -164,6 +164,20 @@ setInterval(() => {
   if (c && l != null) c.textContent = Math.ceil(l / 1000);
   autoClose(s, l);
 }, 250);
+
+// Izmēra regulēšana lielajam ekrānam: pogas A− / A+ vai taustiņi - un +
+let scale = (() => { try { return +localStorage.getItem('kv_scale') || 1; } catch { return 1; } })();
+function setScale(v) {
+  scale = Math.min(1.8, Math.max(0.5, Math.round(v * 20) / 20));
+  scr.style.setProperty('--scale', scale);
+  $('#szr').textContent = Math.round(scale * 100) + '%';
+  try { localStorage.setItem('kv_scale', scale); } catch {}
+}
+setScale(scale);
+$('#szm').onclick = () => setScale(scale - 0.1);
+$('#szp').onclick = () => setScale(scale + 0.1);
+$('#szr').onclick = () => setScale(1);
+addEventListener('keydown', e => { if (e.key === '-' || e.key === '_') setScale(scale - 0.1); if (e.key === '+' || e.key === '=') setScale(scale + 0.1); });
 
 async function step() { const a = nextAction(s?.game); if (a) { await doAction(s.game, a.fn).catch(() => {}); } }
 nextBtn.onclick = step;

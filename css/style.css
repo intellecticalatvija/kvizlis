@@ -243,3 +243,31 @@ button:hover:not(:disabled){filter:brightness(1.07)}
 .groups.sz-l .gn{font-size:1.3em}.groups.sz-m .gn{font-size:1em}.groups.sz-s .gn{font-size:.8em}
 #selfprev{flex:none;display:block}
 .selfie>div{flex:1}
+
+/* 3. versija: kompaktāks projektora skats lielam ekrānam, izmēru var regulēt (A− / A+) */
+.screen{--scale:1;font-size:calc(clamp(13px,1.05vw,28px) * var(--scale));padding:2.5vh 6vw;gap:2.2vh;max-width:none}
+.screen>*,.xmas>*,.res>*{width:100%;max-width:calc(1250px * var(--scale) + 10vw);margin-left:auto;margin-right:auto}
+.screen>header,.xmas>header,.res>header,.screen>.xmas,.screen>.res{max-width:none}
+.qtitle{font-size:1.75em;padding:1.1vh 2vw}
+.qtitle.sm{font-size:1.45em}
+.tile{font-size:1.2em;min-height:2.6em;padding:.6em 1em;border-radius:14px}
+.tiles{gap:1.2vh 1vw}
+.clock{width:5.5em;height:5.5em}.clock span{font-size:2.2em}
+.count b{font-size:2em}
+.bars{height:24vh}
+.bar{width:7vw}
+.qimg{max-height:32vh}
+.bigpin{font-size:clamp(40px,6.5vw,150px)}
+.qrwrap{max-height:52vh}
+.lobby{gap:4vw}
+.xmas{padding:2.5vh 6vw}
+.xtitle{font-size:2em}
+.xmas .lbrow{font-size:1.15em;padding:.45em 1em}
+.xmas .lbrow:nth-child(1){font-size:1.3em}
+.lights{margin:-1.5vh 0 0}
+.pod{width:16vw}.pod .blk{font-size:2.4em}
+.p1 .blk{height:28vh}.p2 .blk{height:20vh}.p3 .blk{height:14vh}
+.sizectl{position:fixed;left:12px;bottom:12px;display:flex;gap:6px;opacity:.35;z-index:5}
+.sizectl:hover{opacity:1}
+.sizectl button{min-height:34px;padding:4px 12px;background:rgba(255,255,255,.18);color:#fff;font-size:14px}
+.qmid{flex:0 0 auto;min-height:30vh;margin:2vh auto}
