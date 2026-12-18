@@ -201,11 +201,12 @@ button:hover:not(:disabled){filter:brightness(1.07)}
 .xmas .lbrow:nth-child(1){background:linear-gradient(90deg,#fff6d6,#fff);font-size:1.6em}
 @keyframes slidein{from{transform:translateX(-40px);opacity:0}}
 .lbrow .rk{width:2.2em}
-.lbrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbrow .gain{width:4.5em;text-align:right;font-size:.85em;color:var(--ok)}
+.xmas .lbrow{display:grid;grid-template-columns:2.4em minmax(8em,1fr) auto auto auto;column-gap:1.2em;align-items:center}
+.lbrow .nm{white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.15;flex:1 1 auto;min-width:8em}
+.lbrow .gain{min-width:4em;text-align:right;font-size:.85em;color:var(--ok)}
 .lbrow.no .gain{color:var(--bad)}
-.lbrow .spd{width:5.5em;text-align:right;font-size:.75em;color:var(--soft);font-weight:600}
-.lbrow .sc{width:4.5em;text-align:right}
+.lbrow .spd{min-width:5em;text-align:right;font-size:.75em;color:var(--soft);font-weight:600}
+.lbrow .sc{min-width:3.5em;text-align:right}
 .xmas .chip{background:rgba(255,255,255,.18)}
 .xmas .pod .nm,.xmas .pod div{color:#fff}
 .xmas .pod .blk{color:var(--ink)}

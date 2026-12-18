@@ -1,7 +1,7 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js?v=5';
-import { t, applyStatic, lang } from './i18n.js?v=5';
-import { nextAction, doAction, autoClose } from './control.js?v=5';
-import { parseQuestions } from './importer.js?v=5';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js?v=6';
+import { t, applyStatic, lang } from './i18n.js?v=6';
+import { nextAction, doAction, autoClose } from './control.js?v=6';
+import { parseQuestions } from './importer.js?v=6';
 
 const app = $('#app');
 let user = null;
