@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=6';
-import { t, toggleLang } from './i18n.js?v=6';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=7';
+import { t, toggleLang } from './i18n.js?v=7';
 
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kv_auth' }
@@ -91,4 +91,25 @@ export function validateSet(set) {
     }
   });
   return out;
+}
+
+// Selfijs: izgriež kvadrātu no centra, samazina līdz 160 px un saglabā kā JPEG
+export function makeSelfie(file) {
+  return new Promise((res, rej) => {
+    const im = new Image(); const url = URL.createObjectURL(file);
+    im.onload = () => {
+      const S = 160, side = Math.min(im.width, im.height);
+      const c = document.createElement('canvas'); c.width = c.height = S;
+      c.getContext('2d').drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.75));
+    };
+    im.onerror = rej; im.src = url;
+  });
+}
+const AVC = ['#e2403a', '#1f6fe0', '#e9a400', '#1fa35b', '#0aa5b8', '#d4448f', '#7a5cff', '#ff7a2f'];
+// Apaļa bilde pie vārda; ja selfija nav, pirmais burts krāsainā aplī
+export function avatar(src, nick, cls = '') {
+  if (src && /^data:image\/(jpeg|png|webp);base64,/.test(src)) return `<img class="av ${cls}" src="${src}" alt="">`;
+  const n = String(nick || '?'); let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return `<span class="av ${cls}" style="background:${AVC[h % AVC.length]}">${esc([...n.trim()][0] || '?').toUpperCase()}</span>`;
 }

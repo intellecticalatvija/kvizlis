@@ -219,3 +219,27 @@ button:hover:not(:disabled){filter:brightness(1.07)}
 .bo{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:8px;background:#fff;border:1px solid var(--line);font-size:14px}
 .bo.ok{background:#d7f3e3;border-color:#9fd9b8;color:#0d6a37;font-weight:700}
 @media(max-width:800px){.bulkgrid{grid-template-columns:1fr}}
+
+/* selfiji un aptaujas ar vārdiem */
+.av{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;object-fit:cover;flex:none;color:#fff;font-weight:800;font-size:.9em;vertical-align:middle;margin-right:.45em;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.av.big{width:72px;height:72px;font-size:30px;margin:0}
+.av.xl{width:5.5vw;height:5.5vw;font-size:2.2vw;margin:0 auto .4em;display:flex}
+.chip{display:inline-flex;align-items:center}
+.lbrow .nm{display:flex;align-items:center}
+.selfie{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
+.selfbtn{display:inline-block;background:var(--brand);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;margin:0 8px 0 0}
+.status .selfie{justify-content:center;text-align:left}
+.qtitle.sm{font-size:1.6em;padding:1vw 2vw}
+.named{flex:1;column-gap:.6vw;overflow:hidden}
+.named .na{break-inside:avoid;margin-bottom:.6vw;display:flex;gap:.5em;align-items:flex-start;background:#fff;color:var(--ink);border-radius:.8vw;padding:.4em .7em;animation:pop .3s both;line-height:1.2}
+.named .na b{display:block;font-size:.8em;color:var(--brand)}
+.named .na span{overflow-wrap:anywhere;line-height:1.25}
+.groups{flex:1;display:grid;gap:1vw;align-items:start}
+.grp{background:rgba(255,255,255,.07);border-radius:1vw;overflow:hidden}
+.gh{display:flex;align-items:center;gap:.6em;color:#fff;padding:.6em .9em;font-weight:700;font-size:1.2em}
+.gh span{flex:1;overflow-wrap:anywhere}.gh b{font-size:1.4em}
+.gl{display:flex;flex-wrap:wrap;gap:.4em;padding:.7em}
+.gn{display:inline-flex;align-items:center;background:#fff;color:var(--ink);border-radius:999px;padding:.2em .8em .2em .25em;font-weight:600}
+.groups.sz-l .gn{font-size:1.3em}.groups.sz-m .gn{font-size:1em}.groups.sz-s .gn{font-size:.8em}
+#selfprev{flex:none;display:block}
+.selfie>div{flex:1}

@@ -1,7 +1,7 @@
-import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet } from './common.js?v=6';
-import { t, applyStatic, lang } from './i18n.js?v=6';
-import { nextAction, doAction, autoClose } from './control.js?v=6';
-import { parseQuestions } from './importer.js?v=6';
+import { sb, $, esc, shape, rpc, joinUrl, qrSvg, toast, ask, langButton, fmtDate, validateSet, avatar } from './common.js?v=7';
+import { t, applyStatic, lang } from './i18n.js?v=7';
+import { nextAction, doAction, autoClose } from './control.js?v=7';
+import { parseQuestions } from './importer.js?v=7';
 
 const app = $('#app');
 let user = null;
@@ -408,11 +408,14 @@ async function roomView() {
   pollRoom();
 }
 
-let hs = null, hdead = null;
+let hs = null, hdead = null, havs = {}, havKey = '';
 async function pollRoom() {
   clearTimeout(pollT);
   if (!location.hash.startsWith('#room') || !room) return;
-  try { hs = await rpc('h_state', { p_room: room.id }); hdead = hs.game?.remaining_ms != null ? performance.now() + hs.game.remaining_ms : null; drawRoom(); } catch {}
+  try { hs = await rpc('h_state', { p_room: room.id });
+    const ak = hs.players.map(p => p.id + ':' + p.av).join();
+    if (ak !== havKey) { try { havs = await rpc('h_avatars', { p_room: room.id }) || {}; havKey = ak; drawRoom.pk = null; } catch {} }
+    hdead = hs.game?.remaining_ms != null ? performance.now() + hs.game.remaining_ms : null; drawRoom(); } catch {}
   pollT = setTimeout(pollRoom, 1000);
 }
 
@@ -425,7 +428,7 @@ function drawRoom() {
   const pk = JSON.stringify([hs.players, lang]);
   if (pk !== drawRoom.pk) { drawRoom.pk = pk;
   $('#plist').innerHTML = active.map(p => `<div class="pl"><span class="dot ${p.online ? 'on' : ''}" title="${esc(p.online ? t('online') : t('offline'))}"></span>
-    <span class="grow">${esc(p.nick)}</span><button class="small light" data-kick="${p.id}">${esc(t('kick'))}</button></div>`).join('') || `<p class="muted">${esc(t('waitingPlayers'))}</p>`;
+    ${avatar(havs[p.id], p.nick)}<span class="grow">${esc(p.nick)}</span><button class="small light" data-kick="${p.id}">${esc(t('kick'))}</button></div>`).join('') || `<p class="muted">${esc(t('waitingPlayers'))}</p>`;
   $('#plist').querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => {
     const p = active.find(x => x.id === b.dataset.kick);
     if (!await ask(t('kick') + ': ' + p.nick + '?', t('kick'))) return;

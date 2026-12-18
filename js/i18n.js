@@ -4,7 +4,8 @@ const DICT = {
     app: 'Kvizlis', lang: 'RU', langName: 'Latviešu',
     // dalībnieks
     joinTitle: 'Pievienojies spēlei', pin: 'Spēles PIN', nick: 'Tavs vārds vai segvārds', join: 'Pievienoties',
-    privacy: 'Vadītājs redzēs tavu segvārdu un tavas atbildes.',
+    privacy: 'Vadītājs redzēs tavu segvārdu un atbildes. Aptaujās atbildes ar tavu vārdu (un selfiju) var tikt parādītas lielajā ekrānā.',
+    selfieTake: 'Uzņemt selfiju', selfieChange: 'Nomainīt selfiju', selfieRemove: 'Noņemt', selfieHint: 'Nav obligāti. Bilde būs redzama pie tava vārda lielajā ekrānā.', nobody: 'Neviens',
     bad_pin: 'Šāda spēle nav atrasta. Pārbaudi PIN.', locked: 'Pievienošanās šai spēlei ir slēgta.',
     nick_empty: 'Ieraksti savu vārdu.', nick_taken: 'Šis vārds jau aizņemts. Varbūt “{s}”?', useIt: 'Ņemt šo',
     net: 'Nav savienojuma. Mēģinu vēlreiz…',
@@ -64,7 +65,8 @@ const DICT = {
   ru: {
     app: 'Kvizlis', lang: 'LV', langName: 'Русский',
     joinTitle: 'Присоединиться к игре', pin: 'PIN игры', nick: 'Твоё имя или ник', join: 'Войти',
-    privacy: 'Ведущий увидит твой ник и твои ответы.',
+    privacy: 'Ведущий увидит твой ник и ответы. В опросах ответы с твоим именем (и селфи) могут показываться на большом экране.',
+    selfieTake: 'Сделать селфи', selfieChange: 'Сменить селфи', selfieRemove: 'Убрать', selfieHint: 'Необязательно. Фото будет видно рядом с твоим именем на большом экране.', nobody: 'Никто',
     bad_pin: 'Игра не найдена. Проверь PIN.', locked: 'Вход в эту игру закрыт.',
     nick_empty: 'Введи своё имя.', nick_taken: 'Это имя уже занято. Может, «{s}»?', useIt: 'Взять это',
     net: 'Нет соединения. Пробую снова…',

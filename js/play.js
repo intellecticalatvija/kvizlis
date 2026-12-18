@@ -1,5 +1,5 @@
-import { $, esc, shape, rpc, retry, langButton } from './common.js?v=6';
-import { t, applyStatic, lang, toggleLang } from './i18n.js?v=6';
+import { $, esc, shape, rpc, retry, langButton, makeSelfie, avatar } from './common.js?v=7';
+import { t, applyStatic, lang, toggleLang } from './i18n.js?v=7';
 const L = (lv, ru) => (lang === 'ru' && ru && String(ru).trim()) ? ru : lv;
 const qText = q => L(q.text, q.text_ru);
 const optText = (q, i) => L(q.options[i], q.options_ru?.[i]);
@@ -14,7 +14,18 @@ let me = load();
 if (me && urlPin && me.pin !== urlPin) { me = null; save(null); }
 
 let st = null, lastKey = '', sel = new Set(), deadline = null, total = null, pollT = null, imgs = {};
-let pending = null; // atbilde, kas nosūtīta, bet vēl nav redzama stāvoklī
+let pending = null;
+let selfie = (() => { try { return localStorage.getItem('kv_selfie'); } catch { return null; } })();
+const saveSelfie = v => { selfie = v; try { v ? localStorage.setItem('kv_selfie', v) : localStorage.removeItem('kv_selfie'); } catch {} };
+const selfieBlock = () => `<div class="selfie"><span id="selfprev">${avatar(selfie, me?.nick || '🙂', 'big')}</span>
+  <div><label class="selfbtn">📸 ${esc(t(selfie ? 'selfieChange' : 'selfieTake'))}<input type="file" id="selfie" accept="image/*" capture="user" hidden></label>
+  ${selfie ? `<button type="button" class="small light" id="selfrm">${esc(t('selfieRemove'))}</button>` : ''}
+  <div class="muted" style="font-size:13px;margin-top:4px">${esc(t('selfieHint'))}</div></div></div>`;
+function bindSelfie(onChange) {
+  const f = $('#selfie');
+  if (f) f.onchange = async () => { if (!f.files[0]) return; try { saveSelfie(await makeSelfie(f.files[0])); await onChange(); } catch {} };
+  const r = $('#selfrm'); if (r) r.onclick = async () => { saveSelfie(null); await onChange(); };
+} // atbilde, kas nosūtīta, bet vēl nav redzama stāvoklī
 
 langButton($('#lang'));
 addEventListener('langchange', () => { applyStatic(); lastKey = ''; me?.token ? render() : joinForm(); });
@@ -41,6 +52,7 @@ function joinForm(err, suggest) {
     <input id="pin" class="pinbox" inputmode="numeric" maxlength="6" required>
     <label for="nick">${esc(t('nick'))}</label>
     <input id="nick" maxlength="24" required>
+    ${selfieBlock()}
     <p class="err" id="jerr"></p>
     <button type="submit" style="width:100%">${esc(t('join'))}</button>
     <p class="muted" style="font-size:14px;margin-bottom:0">${esc(t('privacy'))}</p></form>`;
@@ -55,12 +67,13 @@ function joinForm(err, suggest) {
       $('#jerr').after(b);
     }
   }
+  bindSelfie(async () => { const p = pin.value, n = nick.value; joinForm(); $('#pin').value = p; $('#nick').value = n; });
   (pin.value ? nick : pin).focus();
   $('#jf').onsubmit = async e => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
     try {
-      const r = await retry(() => rpc('p_join', { p_pin: pin.value.trim(), p_nick: nick.value }));
+      const r = await retry(() => rpc('p_join', { p_pin: pin.value.trim(), p_nick: nick.value, p_avatar: selfie || null }));
       if (r.error) return joinForm(r.error, r.suggest);
       me = { token: r.token, nick: r.nick, pin: pin.value.trim() }; save(me);
       lastKey = ''; poll();
@@ -103,7 +116,11 @@ function render() {
   lastKey = k;
   if (st.kicked) return msg('✕', t('kicked'), true);
   if (st.closed) return msg('✓', t('closed'), true);
-  if (!g) return msg('✓', t('youAreIn'), false, `<div class="big" style="margin:10px 0">${esc(st.nick)}</div><p>${esc(t('waitStart'))}</p>`);
+  if (!g) {
+    msg('✓', t('youAreIn'), false, `<div class="big" style="margin:10px 0">${esc(st.nick)}</div><p>${esc(t('waitStart'))}</p>${selfieBlock()}`);
+    bindSelfie(async () => { try { await rpc('p_set_avatar', { p_token: me.token, p_avatar: selfie || null }); } catch {} lastKey = ''; render(); });
+    return;
+  }
   if (g.phase === 'question') return question(g);
   if (g.phase === 'results') return results(g);
   if (g.phase === 'leaderboard') return leaders(g);
