@@ -1,5 +1,8 @@
 import { $, esc, shape, rpc, retry, langButton } from './common.js';
-import { t, applyStatic } from './i18n.js';
+import { t, applyStatic, lang, toggleLang } from './i18n.js';
+const L = (lv, ru) => (lang === 'ru' && ru && String(ru).trim()) ? ru : lv;
+const qText = q => L(q.text, q.text_ru);
+const optText = (q, i) => L(q.options[i], q.options_ru?.[i]);
 
 const KEY = 'kv_player';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -17,8 +20,21 @@ langButton($('#lang'));
 addEventListener('langchange', () => { applyStatic(); lastKey = ''; me?.token ? render() : joinForm(); });
 applyStatic();
 
+// ---------- valodas izvēle ----------
+function langChoice() {
+  view.innerHTML = `<div class="card status"><img src="img/energum-mark.png" alt="ENERGUM" class="brandmark">
+    <div class="big">Izvēlies valodu · Выбери язык</div>
+    <div class="langpick"><button data-l="lv">🇱🇻 Latviešu</button><button data-l="ru">Русский</button></div></div>`;
+  view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => {
+    try { localStorage.setItem('kv_lang_chosen', '1'); } catch {}
+    if (b.dataset.l !== lang) toggleLang(); else joinForm();
+  });
+}
+const langChosen = () => { try { return localStorage.getItem('kv_lang_chosen') === '1'; } catch { return true; } };
+
 // ---------- pievienošanās ----------
 function joinForm(err, suggest) {
+  if (!langChosen()) return langChoice();
   view.innerHTML = `<form class="card" id="jf" autocomplete="off">
     <div class="big">${esc(t('joinTitle'))}</div>
     <label for="pin">${esc(t('pin'))}</label>
@@ -115,11 +131,12 @@ function question(g) {
   } else {
     body = `${q.multi ? `<p class="muted" style="margin:0">${esc(t('chooseMany'))}</p>` : ''}
       <div class="answers ${q.options.length > 4 || q.options.some(o => o.length > 40) ? 'one' : ''}">
-      ${q.options.map((o, i) => `<button class="ans c${i}" data-i="${i}">${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>
+      ${q.options.map((o, i) => `<button class="ans c${i}" data-i="${i}">${shape(i)}<span>${esc(optText(q, i))}</span></button>`).join('')}</div>
       ${q.multi ? `<button id="send" style="width:100%" disabled>${esc(t('submit'))}</button>` : ''}`;
   }
-  view.innerHTML = `${qHead(g)}<div class="card"><div class="big">${esc(q.text)}</div><div id="qimg"></div></div>${body}`;
-  if (q.has_image) showImage(g);
+  view.innerHTML = `${qHead(g)}<div class="card"><div class="big">${esc(qText(q))}</div><div id="qimg"></div></div>${body}`;
+  if (q.image_url) { const im = new Image(); im.src = q.image_url; im.className = 'thumb'; im.alt = ''; $('#qimg').replaceChildren(im); }
+  else if (q.has_image) showImage(g);
   view.querySelectorAll('.ans').forEach(b => b.onclick = () => {
     const i = +b.dataset.i;
     if (!q.multi) return send(g, [i], null);
@@ -137,7 +154,7 @@ async function showImage(g) {
   const k = g.id + ':' + g.q_index;
   if (!(k in imgs)) { try { imgs[k] = await rpc('p_image', { p_token: me.token, p_game: g.id, p_q: g.q_index }); } catch { imgs[k] = null; } }
   const box = $('#qimg');
-  if (box && imgs[k] && /^data:image\//.test(imgs[k])) { const im = new Image(); im.src = imgs[k]; im.className = 'thumb'; im.alt = ''; box.replaceChildren(im); }
+  if (box && imgs[k] && /^(data:image\/|https:\/\/)/.test(imgs[k])) { const im = new Image(); im.src = imgs[k]; im.className = 'thumb'; im.alt = ''; box.replaceChildren(im); }
 }
 
 async function send(g, choices, text) {
@@ -154,7 +171,7 @@ async function send(g, choices, text) {
 function correctList(g) {
   if (!g.correct) return '';
   return `<div class="card" style="margin-top:12px;text-align:left"><b>${esc(t('rightWas'))}:</b>
-    ${g.correct.map(i => `<div class="row" style="margin-top:6px"><span class="tag c${i}" style="color:#fff">${shape(i)}</span>${esc(g.question.options[i])}</div>`).join('')}</div>`;
+    ${g.correct.map(i => `<div class="row" style="margin-top:6px"><span class="tag c${i}" style="color:#fff">${shape(i)}</span>${esc(optText(g.question, i))}</div>`).join('')}</div>`;
 }
 
 function results(g) {
@@ -168,12 +185,16 @@ function results(g) {
 }
 
 function leaders(g) {
-  const m = g.me;
-  view.innerHTML = `<div class="card status"><div class="muted">${esc(t('yourPlace'))}</div>
-    <div class="icon">${m ? m.rank : '–'}<span style="font-size:22px"> ${esc(t('of'))} ${g.total}</span></div>
-    <div class="big">${m ? m.score : 0} ${esc(t('pts'))}</div></div>
-    <div class="card"><b>${esc(t('leaderboard'))}</b>${(g.top || []).map(r => `<div class="row" style="margin-top:8px">
-      <b style="width:1.6em">${r.rank}.</b><span class="grow">${esc(r.nick)}</span><b>${r.score}</b></div>`).join('')}</div>`;
+  // Telefonā rāda tikai paša rezultātu; līderu tabula ir uz lielā ekrāna
+  const a = g.answer, m = g.me;
+  let icon = '–', title = t('noAnswer'), extra = '';
+  if (a && g.kind === 'quiz' && a.correct != null) { icon = a.correct ? '✓' : '✕'; title = a.correct ? t('correct') : t('wrong'); extra = `<div class="big" style="margin-top:8px">+${a.points} ${esc(t('pts'))}</div>`; }
+  else if (a) { icon = '✓'; title = t('received'); extra = `<p>${esc(t('answersShownEnd'))}</p>`; }
+  if (a && a.correct === false || (!a && g.correct)) extra += correctList(g);
+  extra += m ? `<p class="muted" style="margin:14px 0 0">${esc(t('score'))}: <b>${m.score}</b> · ${esc(t('yourPlace'))}: <b>${m.rank}.</b> ${esc(t('of'))} ${g.total}</p>` : '';
+  extra += `<p class="muted" style="margin:6px 0 0">${esc(t('lookScreen'))}</p>`;
+  msg(icon, title, false, extra);
+  const card = view.querySelector('.status'); if (a?.correct) card.classList.add('win'); else if (a && a.correct === false) card.classList.add('lose');
 }
 
 function endView(g) {
@@ -181,9 +202,9 @@ function endView(g) {
     const mine = q.mine;
     let ans = t('noResp');
     if (mine?.text) ans = mine.text;
-    else if (mine?.choices?.length) ans = mine.choices.map(c => q.options[c]).join(', ');
-    const right = q.correct ? q.correct.map(c => q.options[c]).join(', ') : '';
-    return `<div class="sumq"><b>${i + 1}. ${esc(q.text)}</b><div>${esc(ans)}
+    else if (mine?.choices?.length) ans = mine.choices.map(c => optText(q, c)).join(', ');
+    const right = q.correct ? q.correct.map(c => optText(q, c)).join(', ') : '';
+    return `<div class="sumq"><b>${i + 1}. ${esc(qText(q))}</b><div>${esc(ans)}
       ${g.kind === 'quiz' && mine ? ` <span class="tag ${mine.correct ? 'ok' : 'bad'}">${mine.correct ? '✓ +' + mine.points : '✕'}</span>` : ''}</div>
       ${g.kind === 'quiz' && !mine?.correct ? `<div class="muted">${esc(t('rightWas'))}: ${esc(right)}</div>` : ''}</div>`;
   }).join('');

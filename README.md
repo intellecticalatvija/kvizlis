@@ -26,6 +26,8 @@ Lokālā testa adrese (piemēram, `http://localhost:8080`) der tikai pārbaudei 
 * Režīms **Viktorīna** dod punktus, **Aptauja** nedod punktus un atļauj arī atvērtus jautājumus.
 * Taimeris: 5–120 sekundes vai izslēgts. Noklusējums 20 s.
 * Punkti: pareiza atbilde uzreiz dod 1000 punktu, un ar katru sekundi punktu kļūst mazāk, līdz laika beigās 0. Ja “Punkti par ātrumu” izslēgti vai taimeris izslēgts, pareiza atbilde dod 1000. Nepareiza vai neiesniegta: 0.
+* **Krieviski**: zem jautājuma un variantiem ir krievu lauki. Poga **🌐 Tulkot visu uz krievu valodu** tos aizpilda automātiski; ja kāds paliek tukšs, tas tiek iztulkots, sākot spēli. Dalībnieks valodu izvēlas pirms pievienošanās.
+* **Bilde vai GIF**: augšupielādē failu (GIF līdz 2,5 MB saglabā animāciju) vai ielīmē saiti, piemēram, no giphy.com.
 * Viss saglabājas automātiski (augšā redzams “Saglabāts”). Sarkanā kastīte precīzi pasaka, kurš jautājums jālabo pirms spēles.
 * Pogas: ↑ ↓ maina secību (var arī vilkt ar peli), **Kopēt** dublē jautājumu, **📱 Priekšskatīt tālrunī** parāda, kā izskatīsies telefonā.
 
@@ -35,7 +37,7 @@ Lokālā testa adrese (piemēram, `http://localhost:8080`) der tikai pārbaudei 
 2. Spied **🖥 Atvērt projektora skatu** un šo logu pārvelc uz projektora ekrānu (pilnekrāns: F11).
 3. Dalībnieki noskenē QR kodu, ieraksta savu vārdu. Vadītāja logā redzi sarakstu, vari kādu **Izslēgt** un vēlāk **Atgriezt spēlē**, kā arī **Slēgt pievienošanos**.
 4. Izvēlies komplektu un spied **Sākt spēli**.
-5. Jautājums aizveras pats, kad beidzas laiks vai visi atbildējuši. Pēc tam spied pogu vadītāja logā (vai atstarpi / bultiņu → projektora logā): atbilžu sadalījums → līderi → nākamais jautājums.
+5. Jautājums aizveras pats, kad beidzas laiks vai visi atbildējuši, un lielajā ekrānā uzreiz parādās Ziemassvētku līderu tabula ar punktiem un atbildes ātrumu. Telefonā katrs redz tikai savu rezultātu. Nākamajam jautājumam spied pogu vadītāja logā (vai atstarpi / bultiņu → projektora logā).
 6. Beigās uz ekrāna ir pjedestāls ar 1.–3. vietu un visu kopvērtējums. Telefonos katrs redz savas atbildes un pareizos variantus.
 7. Otrajai spēlei spied **Nākamā spēle šajā istabā**, izvēlies otru komplektu un **Sākt spēli**. Dalībniekiem nav jāpievienojas vēlreiz.
 
@@ -57,7 +59,7 @@ Spēles sākumā saglabājas jautājumu kopija, tāpēc vēlāki labojumi komple
 
 ### Kā uzstādīt no jauna (ja vajag savu kopiju)
 
-1. Izveido Supabase projektu, atver **SQL Editor**, ielīmē `sql/001_schema.sql` un spied **Run**.
+1. Izveido Supabase projektu, atver **SQL Editor**, ielīmē `sql/001_schema.sql` un spied **Run**, tad tāpat `sql/002_improvements.sql`.
 2. **Project Settings → API Keys**: nokopē Project URL un anon atslēgu uz `js/config.js`.
 3. Ieliec failus jebkurā statiskā hostingā (GitHub Pages: Settings → Pages → Deploy from branch → main).
 

@@ -86,7 +86,9 @@ ps = await rpc('p_state', { p_token: players[0] });
 check(JSON.stringify(ps.game.correct) === '[0]' && ps.game.answer.points > 900, 'pēc slēgšanas dalībnieks redz pareizo atbildi un punktus ' + ps.game.answer.points);
 await rpc('h_leaderboard', { p_game: g1.id }, HOST);
 ps = await rpc('p_state', { p_token: players[0] });
-check(ps.game.top.length === 5 && ps.game.me.rank >= 1, 'līderu tabula pēc jautājuma, mana vieta ' + ps.game.me.rank);
+check(ps.game.phase === 'leaderboard' && ps.game.me.rank >= 1, 'pēc slēgšanas uzreiz līderi, mana vieta ' + ps.game.me.rank);
+hs = await rpc('h_state', { p_room: room.id }, HOST);
+check(hs.game.leaderboard.every(r => r.ms != null && typeof r.ok === 'boolean'), 'līderu tabulā ir atbildes ātrums un pareizība');
 
 // 2. jautājums: vairākas pareizās, termiņš
 await rpc('h_next', { p_game: g1.id }, HOST);
@@ -97,7 +99,7 @@ console.log('  ...gaidu, kamēr beigsies 8 s taimeris');
 await sleep(10000);
 check((await rpc('p_answer', { p_token: players[3], p_q: 1, p_choices: [0, 2], p_text: null })).error === 'too_late', 'pēc laika beigām atbilde tiek noraidīta');
 hs = await rpc('h_state', { p_room: room.id }, HOST);
-check(hs.game.phase === 'results', 'serveris pats uzskata jautājumu par slēgtu pēc taimera');
+check(hs.game.phase === 'leaderboard', 'serveris pats slēdz jautājumu pēc taimera un rāda līderus');
 const a2 = await rest('GET', `answers?game=eq.${g1.id}&q_index=eq.1&select=correct,points,player&order=id`, null, HOST);
 check(a2[0].correct === true && a2[1].correct === false && a2[2].correct === false, 'vairāku pareizo: ieskaita tikai precīzu kombināciju');
 await rpc('h_next', { p_game: g1.id }, HOST);

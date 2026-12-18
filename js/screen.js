@@ -41,7 +41,7 @@ function draw() {
   return endView(g);
 }
 
-const head = g => `<header><div class="logo"><b>K</b>Kvizlis</div>
+const head = g => `<header><div class="logo"><img src="img/energum-white.png" alt="" class="hdrmark"><span>ENERGUM <small>Kvizlis</small></span></div>
   ${g ? `<div>${esc(g.title)} · ${esc(t('question'))} ${g.q_index + 1}/${g.q_count}</div>` : ''}
   <div>${esc(t('pinLabel'))} <b>${esc(s.room.pin)}</b></div></header>`;
 
@@ -59,10 +59,11 @@ function lobby() {
 
 async function image(g) {
   const q = g.question; const k = g.id + ':' + g.q_index;
+  if (q.image_url) imgs[k] = q.image_url;
   if (!q.has_image) return;
   if (!(k in imgs)) { try { imgs[k] = await rpc('h_image', { p_game: g.id, p_q: g.q_index }); } catch { imgs[k] = null; } }
   const box = $('#qimg');
-  if (box && imgs[k] && /^data:image\//.test(imgs[k])) { const im = new Image(); im.src = imgs[k]; im.className = 'qimg'; im.alt = ''; box.replaceChildren(im); }
+  if (box && imgs[k] && /^(data:image\/|https:\/\/)/.test(imgs[k])) { const im = new Image(); im.src = imgs[k]; im.className = 'qimg'; im.alt = ''; box.replaceChildren(im); }
 }
 
 function tiles(g, mark) {
@@ -96,11 +97,23 @@ function results(g) {
     <div class="count">${esc(t('answered', { a: g.answered, b: s.active }))}</div>${mid}</div>`;
 }
 
+const snow = () => `<div class="snow" aria-hidden="true">${Array.from({ length: 46 }, (_, i) =>
+  `<i style="left:${(i * 37) % 100}%;animation-delay:-${(i * 1.7) % 12}s;animation-duration:${9 + (i % 7)}s;font-size:${10 + (i % 4) * 6}px">❄</i>`).join('')}</div>`;
+const lights = () => `<div class="lights" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<b class="l${i % 4}"></b>`).join('')}</div>`;
+
 function leaders(g) {
-  const top = (g.leaderboard || []).slice(0, 5);
-  scr.innerHTML = `${head(g)}<div class="qtitle">${esc(t('leaderboard'))}</div><div class="lb">
-    ${top.map(r => `<div class="lbrow"><span class="rk">${r.rank}.</span><span class="grow">${esc(r.nick)}</span>
-      ${r.last ? `<span class="gain">+${r.last}</span>` : ''}<span>${r.score}</span></div>`).join('')}</div>`;
+  const top = (g.leaderboard || []).slice(0, 10);
+  const q = g.question;
+  const strip = reveal(g) && q.type !== 'open'
+    ? `<div class="rightans">${q.options.map((o, i) => o.correct ? `<span class="c${i}">${shape(i)} ${esc(o.text)} · ${g.counts[i]}</span>` : '').join('')}</div>` : '';
+  const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r + '.';
+  scr.innerHTML = `<div class="xmas">${snow()}${lights()}${head(g)}
+    <div class="xhead"><div class="xtitle">🎄 ${esc(t('leaderboard'))}</div>${strip}</div>
+    <div class="lb">${top.map((r, n) => `<div class="lbrow ${r.ok ? 'ok' : r.ms != null ? 'no' : ''}" style="animation-delay:${n * 70}ms">
+      <span class="rk">${medal(r.rank)}</span><span class="grow nm">${esc(r.nick)}</span>
+      <span class="gain">${r.ms != null ? (r.ok ? '+' + r.last : '✕') : '–'}</span>
+      <span class="spd">${r.ms != null ? '⏱ ' + (r.ms / 1000).toFixed(1) + ' ' + esc(t('s')) : ''}</span>
+      <span class="sc">${r.score}</span></div>`).join('')}</div></div>`;
 }
 
 function endView(g) {
@@ -109,8 +122,8 @@ function endView(g) {
     const pod = [1, 0, 2].map(i => lb[i] ? `<div class="pod p${i + 1}"><div class="nm">${esc(lb[i].nick)}</div><div>${lb[i].score}</div>
       <div class="blk">${i + 1}</div></div>` : '').join('');
     const rest = lb.slice(3);
-    scr.innerHTML = `${head(g)}<div class="qtitle">${esc(t('final'))}</div><div class="podium">${pod}</div>
-      ${rest.length ? `<div class="chips" style="justify-content:center;max-height:none">${rest.map(r => `<span class="chip">${r.rank}. ${esc(r.nick)} · ${r.score}</span>`).join('')}</div>` : ''}`;
+    scr.innerHTML = `<div class="xmas">${snow()}${lights()}${head(g)}<div class="xtitle" style="text-align:center">🎄 ${esc(t('final'))} · ${esc(t('merry'))}</div><div class="podium">${pod}</div>
+      ${rest.length ? `<div class="chips" style="justify-content:center;max-height:none">${rest.map(r => `<span class="chip">${r.rank}. ${esc(r.nick)} · ${r.score}</span>`).join('')}</div>` : ''}</div>`;
   } else {
     scr.innerHTML = `${head(g)}<div class="qtitle">${esc(t('surveyDone'))}</div>
       <div class="lb">${(g.summary || []).map((q, n) => `<div class="lbrow" style="flex-direction:column;align-items:stretch;font-size:1em">

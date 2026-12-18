@@ -138,6 +138,7 @@ function drawEditor() {
   app.innerHTML = `
     <div class="row" style="margin-bottom:14px"><a href="#" id="back"><button class="light small">${esc(t('back'))}</button></a>
       <input id="stitle" class="grow" style="font-size:22px;font-weight:700;max-width:560px" value="${esc(ed.title)}" aria-label="${esc(t('title'))}">
+      <button class="light small" id="trall">${esc(t('translate'))}</button>
       <select id="skind" style="width:auto"><option value="quiz">${esc(t('quiz'))}</option><option value="survey">${esc(t('survey'))}</option></select></div>
     <div id="issues"></div>
     <div class="editor" style="margin-top:14px">
@@ -151,15 +152,18 @@ function drawEditor() {
           <button class="small light" id="qcopy">${esc(t('copyQ'))}</button>
           <button class="small light" id="qdel" ${ed.questions.length < 2 ? 'disabled' : ''}>${esc(t('delQ'))}</button></div></div>
         <label for="qtext">${esc(t('qText'))}</label><textarea id="qtext" rows="3" maxlength="400">${esc(q.text)}</textarea>
+        <label for="qtextru" class="rulabel">${esc(t('ruText'))}</label><textarea id="qtextru" class="ru" rows="2" maxlength="400" title="${esc(t('ruHint'))}">${esc(q.text_ru || '')}</textarea>
         ${q.type === 'open' ? '' : `<label>${esc(t('option'))}</label>
           <div id="opts">${q.options.map((o, i) => `<div class="optrow"><span class="sw c${i}">${shape(i)}</span>
-            <input data-opt="${i}" value="${esc(o.text)}" maxlength="120" aria-label="${esc(t('option'))} ${i + 1}">
+            <div class="optin"><input data-opt="${i}" value="${esc(o.text)}" maxlength="120" aria-label="${esc(t('option'))} ${i + 1}">
+            <input data-optru="${i}" class="ru" value="${esc(o.text_ru || '')}" maxlength="120" placeholder="${esc(t('ruText'))}" aria-label="${esc(t('ruText'))} ${i + 1}"></div>
             ${ed.kind === 'quiz' ? `<label><input type="checkbox" data-cor="${i}" ${o.correct ? 'checked' : ''}>${esc(t('markCorrect'))}</label>` : ''}
             <button class="small light" data-rmopt="${i}" ${q.options.length <= 2 ? 'disabled' : ''} aria-label="${esc(t('del'))}">✕</button></div>`).join('')}</div>
           <button class="small light" id="addopt" ${q.options.length >= 6 ? 'disabled' : ''}>${esc(t('addOpt'))}</button>`}
-        <label>${esc(t('image'))}</label>
+        <label>${esc(t('funImg'))}</label>
         <div class="row"><label class="light" style="margin:0"><input type="file" id="img" accept="image/*" style="display:none"><span class="tag" style="background:var(--line);padding:8px 12px;cursor:pointer">${esc(t('addImage'))}</span></label>
           ${q.image ? `<button class="small light" id="rmimg">${esc(t('removeImage'))}</button>` : ''}</div>
+        <input id="imgurl" style="margin-top:8px" placeholder="${esc(t('imageUrl'))}" value="${esc(/^https:/.test(q.image || '') ? q.image : '')}">
         ${q.image ? `<img class="thumb" src="${esc(q.image)}" alt="">` : ''}
         <div style="margin-top:16px"><button class="light" id="prev">📱 ${esc(t('preview'))}</button></div>` : ''}
       </div>
@@ -207,12 +211,20 @@ function bindEditor() {
     el.ondragover = e => e.preventDefault();
     el.ondrop = e => { e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'), to = +el.dataset.q; move(from, to); };
   });
+  on('#trall', 'click', async e => {
+    const b = e.target; b.disabled = true; b.textContent = t('translating');
+    try { await translateSet(ed, true); touch(); drawEditor(); toast(t('translated'), 3500); }
+    catch { toast(t('trErr'), 4000); b.disabled = false; b.textContent = t('translate'); }
+  });
   on('#addq', 'click', () => { ed.questions.push(newQuestion()); qi = ed.questions.length - 1; touch(); drawEditor(); $('#qtext')?.focus(); });
   if (!q) return;
   on('#qup', 'click', () => move(qi, qi - 1));
   on('#qdown', 'click', () => move(qi, qi + 1));
   on('#qcopy', 'click', () => { ed.questions.splice(qi + 1, 0, structuredClone(q)); qi++; touch(); drawEditor(); });
   on('#qdel', 'click', async () => { if (!await ask(t('delQ') + ' ' + (qi + 1) + '?', t('del'))) return; ed.questions.splice(qi, 1); qi = Math.max(0, qi - 1); touch(); drawEditor(); });
+  on('#qtextru', 'input', e => { q.text_ru = e.target.value; q.ru_manual = !!e.target.value.trim(); touch(); });
+  app.querySelectorAll('[data-optru]').forEach(el => el.oninput = () => { q.options[+el.dataset.optru].text_ru = el.value; touch(); });
+  on('#imgurl', 'change', e => { const v = e.target.value.trim(); if (!v || /^https:\/\//.test(v)) { q.image = v || null; touch(); drawEditor(); } });
   on('#qtext', 'input', e => { q.text = e.target.value; const tx = $(`.qitem[data-q="${qi}"] .tx`); if (tx) tx.textContent = q.text || '…'; touch(); });
   app.querySelectorAll('[data-opt]').forEach(el => el.oninput = () => { q.options[+el.dataset.opt].text = el.value; touch(); });
   app.querySelectorAll('[data-cor]').forEach(el => el.onchange = () => {
@@ -239,6 +251,7 @@ function move(from, to) {
 
 // Attēlu samazina līdz 1000 px un saglabā kā JPEG
 function shrink(file) {
+  if (file.type === 'image/gif' && file.size < 2.5e6) return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
   return new Promise((res, rej) => {
     const im = new Image(); const url = URL.createObjectURL(file);
     im.onload = () => {
@@ -263,6 +276,28 @@ function preview(q) {
     <button class="light" style="width:100%;margin-top:10px">${esc(t('close'))}</button></div>`;
   m.onclick = e => { if (e.target === m || e.target.textContent === t('close')) m.remove(); };
   document.body.append(m);
+}
+
+// ============ automātiskā tulkošana LV -> RU ============
+async function tr1(text) {
+  const q = encodeURIComponent(text);
+  try {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=lv&tl=ru&dt=t&q=${q}`);
+    if (r.ok) { const j = await r.json(); const out = j[0].map(x => x[0]).join(''); if (out) return out; }
+  } catch {}
+  const r = await fetch(`https://api.mymemory.translated.net/get?q=${q}&langpair=lv|ru`);
+  const j = await r.json();
+  if (!j.responseData?.translatedText || j.responseStatus != 200) throw new Error('tr');
+  return j.responseData.translatedText;
+}
+// Iztulko tukšos krievu laukus (force: arī tos, kas jau aizpildīti automātiski)
+async function translateSet(set, force) {
+  const jobs = [];
+  for (const q of set.questions) {
+    if (String(q.text || '').trim() && (force ? !q.ru_manual : !q.text_ru)) jobs.push(async () => { q.text_ru = await tr1(q.text); });
+    for (const o of q.options || []) if (String(o.text || '').trim() && (force || !o.text_ru) && !/^\d+([.,]\d+)?$/.test(o.text.trim())) jobs.push(async () => { o.text_ru = await tr1(o.text); });
+  }
+  for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(f => f()));
 }
 
 // ============ spēles istaba ============
@@ -310,6 +345,12 @@ async function roomView() {
   $('#startbtn').onclick = async () => {
     if (!check()) return;
     $('#startbtn').disabled = true;
+    const st = sets.find(x => x.id === $('#setsel').value);
+    try {
+      const before = JSON.stringify(st.questions);
+      await translateSet(st, false);
+      if (JSON.stringify(st.questions) !== before) await sb.from('quiz_sets').update({ questions: st.questions }).eq('id', st.id);
+    } catch {}
     try { await rpc('h_start_game', { p_room: room.id, p_set: $('#setsel').value }); }
     catch (e) { toast(t('err') + (e.message === 'no_players' ? t('needPlayer') : e.message)); }
     $('#startbtn').disabled = false; pollRoom();

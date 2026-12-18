@@ -1,8 +1,8 @@
 :root{
-  --bg:#1c1433; --bg2:#271d45; --card:#fff; --ink:#18122b; --soft:#6b6485; --line:#e4e0ee;
-  --paper:#f5f3fa; --accent:#ffcc29; --ok:#1fa35b; --bad:#e2403a;
+  --bg:#0a1122; --bg2:#13203d; --brand:#1e90e6; --card:#fff; --ink:#0f1830; --soft:#6b6485; --line:#e4e0ee;
+  --paper:#f3f6fb; --accent:#ffc83d; --ok:#1fa35b; --bad:#e2403a;
   --c0:#e2403a; --c1:#1f6fe0; --c2:#e9a400; --c3:#1fa35b; --c4:#0aa5b8; --c5:#d4448f;
-  font-family:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-family:'Manrope','Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -24,7 +24,7 @@ label{font-weight:600;font-size:14px;display:block;margin:12px 0 6px}
 .muted{color:var(--soft)}
 .hidden{display:none!important}
 .err{color:var(--bad);font-weight:600}
-.dark{background:var(--bg);color:#fff;min-height:100vh}
+.dark{background:radial-gradient(1200px 700px at 85% -10%,rgba(30,144,230,.35),transparent 60%),radial-gradient(900px 600px at -10% 110%,rgba(30,144,230,.18),transparent 60%),var(--bg);color:#fff;min-height:100vh;background-attachment:fixed}
 .logo{font-weight:800;letter-spacing:-.02em;font-size:26px;display:flex;align-items:center;gap:8px}
 .logo b{background:var(--accent);color:var(--ink);border-radius:10px;padding:0 9px}
 .langbtn{background:rgba(255,255,255,.15);color:inherit;min-height:36px;padding:6px 12px;border-radius:999px}
@@ -147,3 +147,65 @@ td.nick button{background:none;color:var(--c1);padding:0;min-height:0;text-decor
 
 .res .tile{min-height:2.4em;font-size:1.2em;padding:.6vw 1.2vw}
 .res .count{font-size:1em}
+
+/* ---------- 2. versija: zīmols, modernāks izskats, Ziemassvētki ---------- */
+h1,h2,h3,.big,.qtitle,.bigpin,.logo,.xtitle{font-family:'Manrope','Rubik',system-ui,sans-serif;letter-spacing:-.01em}
+.hdrmark{height:36px;width:auto;display:block}
+.logo span{display:flex;flex-direction:column;line-height:1;font-weight:800;letter-spacing:.06em}
+.logo small{font-size:.5em;font-weight:600;letter-spacing:.12em;opacity:.75;margin-top:3px;text-transform:uppercase}
+.brandmark{width:84px;height:auto;margin:0 auto 10px;display:block}
+.card{border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.dark .card{background:rgba(255,255,255,.96)}
+button{border-radius:14px;transition:transform .08s ease,filter .15s}
+button:active{transform:scale(.97)}
+button:hover:not(:disabled){filter:brightness(1.07)}
+.accent{box-shadow:0 6px 18px rgba(255,200,61,.35)}
+.ans{border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.25);font-weight:700}
+.ans:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.langpick{display:grid;gap:12px;margin-top:18px}
+.langpick button{font-size:20px;min-height:64px;background:var(--brand)}
+.langpick button+button{background:var(--ink)}
+.status.win{background:linear-gradient(160deg,#e9fbf1,#fff)}
+.status.lose{background:linear-gradient(160deg,#fff0ef,#fff)}
+.status.win .icon{color:var(--ok)}.status.lose .icon{color:var(--bad)}
+.top{background:linear-gradient(90deg,#0a1122,#13305a)}
+.qtitle{border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.tile{border-radius:18px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.clock{background:conic-gradient(var(--accent),#ffde85);box-shadow:0 0 0 8px rgba(255,200,61,.18)}
+.ru{border-style:dashed;background:#f7f9ff;font-size:14px}
+.rulabel{color:var(--brand)}
+.optin{flex:1;display:flex;flex-direction:column;gap:4px}
+.optin input{width:100%}
+.optrow{align-items:flex-start}
+
+/* Ziemassvētku līderu tabula */
+.screen:has(.xmas){padding:0}
+.xmas{position:relative;display:flex;flex-direction:column;gap:1.6vw;min-height:100vh;overflow:hidden;
+  padding:2.2vw 3vw;background:radial-gradient(1000px 500px at 50% -10%,rgba(255,255,255,.08),transparent 60%),linear-gradient(180deg,#0e3b2c 0%,#0a2a20 55%,#3a0d12 140%)}
+.xmas>*{position:relative;z-index:1}
+.xmas .snow{position:absolute;inset:0;z-index:0;pointer-events:none}
+.snow i{position:absolute;top:-40px;color:#fff;opacity:.85;font-style:normal;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg)}}
+.lights{display:flex;justify-content:space-between;margin:-1vw -1vw 0;height:22px}
+.lights b{width:14px;height:20px;border-radius:50% 50% 45% 45%;box-shadow:0 0 14px currentColor;animation:blink 1.6s infinite alternate}
+.lights .l0{background:#ff4d4d;color:#ff4d4d}.lights .l1{background:#ffd34d;color:#ffd34d;animation-delay:.4s}
+.lights .l2{background:#4dff88;color:#4dff88;animation-delay:.8s}.lights .l3{background:#4dc3ff;color:#4dc3ff;animation-delay:1.2s}
+@keyframes blink{from{opacity:.35}to{opacity:1}}
+.xhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1vw}
+.xtitle{font-size:2.6em;font-weight:800;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.4)}
+.rightans{display:flex;gap:.6em;flex-wrap:wrap}
+.rightans span{display:flex;align-items:center;gap:.4em;color:#fff;border-radius:12px;padding:.4em .9em;font-weight:700;font-size:1.2em}
+.xmas .lb{max-width:1300px}
+.xmas .lbrow{background:rgba(255,255,255,.95);border-left:10px solid #c9a227;animation:slidein .45s both;font-size:1.35em;padding:.55vw 1.4vw}
+.xmas .lbrow.ok{border-left-color:#1fa35b}.xmas .lbrow.no{border-left-color:#e2403a}
+.xmas .lbrow:nth-child(1){background:linear-gradient(90deg,#fff6d6,#fff);font-size:1.6em}
+@keyframes slidein{from{transform:translateX(-40px);opacity:0}}
+.lbrow .rk{width:2.2em}
+.lbrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .gain{width:4.5em;text-align:right;font-size:.85em;color:var(--ok)}
+.lbrow.no .gain{color:var(--bad)}
+.lbrow .spd{width:5.5em;text-align:right;font-size:.75em;color:var(--soft);font-weight:600}
+.lbrow .sc{width:4.5em;text-align:right}
+.xmas .chip{background:rgba(255,255,255,.18)}
+.xmas .pod .nm,.xmas .pod div{color:#fff}
+.xmas .pod .blk{color:var(--ink)}

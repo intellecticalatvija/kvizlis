@@ -7,7 +7,7 @@ export function nextAction(g) {
   const last = g.q_index + 1 >= g.q_count;
   if (g.phase === 'question') return { label: t('stopAnswers'), fn: 'h_close_question' };
   if (g.phase === 'results') {
-    if (g.kind === 'quiz') return { label: t('showLeaders'), fn: 'h_leaderboard' };
+    if (g.kind === 'quiz') return { label: t('showLeaders'), fn: 'h_leaderboard' };   // vecām spēlēm
     return { label: last ? t('finish') : t('next'), fn: 'h_next' };
   }
   if (g.phase === 'leaderboard') return { label: last ? t('finish') : t('next'), fn: 'h_next' };
